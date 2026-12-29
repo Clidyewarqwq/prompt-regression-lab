@@ -1,0 +1,27 @@
+{
+  "capital-fr": {
+    "latency_ms": 120,
+    "model": "recorded-example",
+    "output": "Paris"
+  },
+  "greeting": {
+    "latency_ms": 80,
+    "model": "recorded-example",
+    "output": "Hello Sam, welcome!"
+  },
+  "json-user": {
+    "latency_ms": 140,
+    "model": "recorded-example",
+    "output": "{\"name\": \"Ada\", \"role\": \"admin\"}"
+  },
+  "regex-code": {
+    "latency_ms": 60,
+    "model": "recorded-example",
+    "output": "AB-1234"
+  },
+  "sum": {
+    "latency_ms": 95,
+    "model": "recorded-example",
+    "output": "42"
+  }
+}

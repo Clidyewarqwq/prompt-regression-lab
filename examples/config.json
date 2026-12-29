@@ -1,0 +1,43 @@
+{
+  "prompt_template": "Answer concisely.\n\n{{input}}",
+  "provider": {
+    "type": "mock",
+    "delay_ms": 1,
+    "rules": [
+      {
+        "contains": "capital of France",
+        "response": "Paris"
+      },
+      {
+        "contains": "17 + 25",
+        "response": "42"
+      },
+      {
+        "contains": "JSON for a user",
+        "response": "{\"name\": \"Ada\", \"role\": \"admin\"}"
+      },
+      {
+        "contains": "Greet Sam",
+        "response": "Hello Sam, welcome!"
+      },
+      {
+        "contains": "order code",
+        "response": "AB-1234"
+      }
+    ],
+    "default_response": "I don't know."
+  },
+  "default_assertions": [
+    {
+      "type": "exact"
+    }
+  ],
+  "concurrency": 4,
+  "retries": 1,
+  "timeout_ms": 5000,
+  "pass_threshold": 1.0,
+  "pricing": {
+    "input_per_1k": 0.001,
+    "output_per_1k": 0.002
+  }
+}

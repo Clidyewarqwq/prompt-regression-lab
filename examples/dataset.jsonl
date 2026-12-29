@@ -1,0 +1,5 @@
+{"id": "capital-fr", "input": "What is the capital of France?", "expected": "Paris", "tags": ["geography", "short-answer"]}
+{"id": "sum", "input": "Compute 17 + 25. Answer with a number.", "expected": 42, "tags": ["math"], "assertions": [{"type": "numeric_tolerance", "tolerance": 0}]}
+{"id": "json-user", "input": "Return JSON for a user named Ada.", "tags": ["json"], "assertions": [{"type": "json_valid"}, {"type": "json_keys", "keys": ["name", "role"]}]}
+{"id": "greeting", "input": "Greet {{name}} warmly.", "vars": {"name": "Sam"}, "expected": "Hello Sam, welcome!", "tags": ["template", "short-answer"], "assertions": [{"type": "contains", "value": "Sam"}, {"type": "tfidf", "threshold": 0.3}]}
+{"id": "regex-code", "input": "Give an order code like AB-1234.", "tags": ["format"], "assertions": [{"type": "regex", "pattern": "[A-Z]{2}-[0-9]{4}"}]}

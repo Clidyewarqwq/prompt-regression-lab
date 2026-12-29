@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt-regression-lab"
+version = "0.1.0"
+description = "Offline LLM prompt regression testing with mock/recorded providers, weighted assertions, and baseline gates"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Clidyewarqwq" }]
+keywords = ["llm", "prompt", "evaluation", "regression-testing", "offline"]
+dependencies = []
+
+[project.scripts]
+prompt-regression-lab = "prompt_regression_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
