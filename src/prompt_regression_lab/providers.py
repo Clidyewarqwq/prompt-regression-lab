@@ -243,5 +243,5 @@ def build_provider(cfg: dict[str, Any], base_dir: Path | None = None) -> BasePro
                             api_key_env=str(cfg.get("api_key_env", "")),
                             allow_network=bool(cfg.get("allow_network", False)),
                             timeout_s=float(cfg.get("timeout_s", 30)))
-    raise ConfigError(f"unknown provider type: {kind!r} "
-                      "(expected echo|mock|recorded|http)")
+    from .adapters import build_adapter  # lazy: adapters import this module
+    return build_adapter(cfg, base_dir)

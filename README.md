@@ -108,6 +108,38 @@ tokens (~4 chars/token), and estimated cost from the `pricing` table.
 Runs execute on a thread pool (`concurrency`), retry provider errors
 (`retries`, linear backoff), and enforce a per-attempt `timeout_ms`.
 
+## Multi-provider adapters
+
+Beyond the offline providers, one adapter layer speaks the wire shapes of
+OpenAI-compatible APIs (presets: `openai`, `deepseek`, `qwen`, `moonshot`,
+`ollama-openai`), `anthropic`, `ollama` (native) and `gemini`, plus
+`fallback` (try providers in order) and `cache` (memoise, optional JSON
+file) wrappers. Same safety model: network adapters refuse to construct
+without `allow_network: true`; keys come from the named env var at call
+time, never from config. See [docs/plugins.md](docs/plugins.md).
+
+```json
+{"provider": {"type": "fallback", "providers": [
+  {"type": "qwen", "model": "qwen-plus", "allow_network": true},
+  {"type": "mock", "default_response": "offline fallback"}]}}
+```
+
+## Dataset versioning
+
+Pin a dataset by content hash so baselines are never silently compared
+across dataset edits. Every run records `dataset_hash`.
+
+```bash
+prompt-regression-lab dataset manifest --dataset examples/dataset.jsonl \
+  --name demo --version 1.0.0 --out manifest.json
+prompt-regression-lab dataset verify --dataset examples/dataset.jsonl \
+  --manifest manifest.json        # exit 1 on mismatch
+prompt-regression-lab dataset diff old.jsonl new.jsonl --from-version 1.0.0
+# added/removed/changed (with fields), suggested_bump, next_version
+# removed or input/expected/assertion edits = major, additions = minor,
+# metadata-only = patch
+```
+
 ## Assertions
 
 Each case can carry several assertions; the case score is the weighted mean
@@ -153,7 +185,7 @@ per-case detail) and an optional Markdown report with the same slices.
 ## Development
 
 ```bash
-PYTHONPATH=src python -m unittest discover -s tests -v   # 39 tests
+PYTHONPATH=src python -m unittest discover -s tests -v   # 49 tests
 ```
 
 ## License

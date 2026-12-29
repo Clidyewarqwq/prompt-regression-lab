@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 - 2026-12-29
+
+- Multi-provider adapter layer: OpenAI-compatible presets
+  (openai/deepseek/qwen/moonshot/ollama-openai), Anthropic, Ollama native,
+  Gemini; `fallback` and `cache` composition wrappers. Pure payload/parse
+  functions, injectable transport for offline tests, same
+  `allow_network` + env-var-key safety model.
+- Dataset versioning: content-addressed manifests (SHA-256, per-case
+  hashes), verify, field-level diffs, semver bump suggestion
+  (CLI: `dataset manifest|verify|diff`). Runs record `dataset_hash`.
+- `core/` package with `EventBus` (run.started/case.finished/run.finished)
+  and `PluginRegistry`; `docs/` architecture and plugin guides.
+
 ## 0.1.0 - 2026-12-29
 
 - Initial release.

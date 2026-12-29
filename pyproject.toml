@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "prompt-regression-lab"
-version = "0.1.0"
-description = "Offline LLM prompt regression testing with mock/recorded providers, weighted assertions, and baseline gates"
+version = "0.2.0"
+description = "LLM prompt regression testing: multi-provider adapters (OpenAI-compatible/Anthropic/Ollama/Gemini), dataset versioning, mock/recorded providers, baseline gates"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

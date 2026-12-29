@@ -11,7 +11,9 @@ from typing import Any
 from .assertions import score_case
 from .dataset import Case, render_prompt
 from .errors import ConfigError, PromptRegressionError
+from .core.events import EventBus
 from .providers import BaseProvider, ProviderResponse, build_provider
+from .versioning import dataset_hash
 
 
 @dataclass
@@ -181,18 +183,28 @@ def summarize(results: list[CaseResult]) -> dict[str, Any]:
 
 
 def run_dataset(cases: list[Case], cfg: RunConfig,
-                provider: BaseProvider | None = None) -> dict[str, Any]:
+                provider: BaseProvider | None = None,
+                bus: EventBus | None = None) -> dict[str, Any]:
     provider = provider or build_provider(cfg.provider, cfg.base_dir)
+    if bus is not None:
+        bus.publish("run.started", num_cases=len(cases),
+                    provider=getattr(provider, "name", "custom"))
     if cfg.concurrency == 1 or len(cases) == 1:
         results = [run_case(c, provider, cfg) for c in cases]
     else:
         with ThreadPoolExecutor(max_workers=cfg.concurrency) as pool:
             results = list(pool.map(lambda c: run_case(c, provider, cfg), cases))
+    summary = summarize(results)
+    if bus is not None:
+        for r in results:
+            bus.publish("case.finished", id=r.id, passed=r.passed, score=r.score)
+        bus.publish("run.finished", **summary)
     return {
         "schema_version": 1,
+        "dataset_hash": dataset_hash(cases),
         "tool": "prompt-regression-lab",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "provider": getattr(provider, "name", "custom"),
-        "summary": summarize(results),
+        "summary": summary,
         "cases": [r.to_dict() for r in results],
     }

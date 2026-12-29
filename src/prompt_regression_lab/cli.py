@@ -10,6 +10,8 @@ from .dataset import load_dataset
 from .errors import PromptRegressionError
 from .report import render_markdown, write_json
 from .runner import RunConfig, run_dataset
+from .versioning import (DatasetManifest, bump_version, diff_cases,
+                         make_manifest, suggest_bump, verify_manifest)
 
 DEMO_DATASET = """\
 {"id": "capital-fr", "input": "What is the capital of France?", "expected": "Paris", "tags": ["geography", "short-answer"]}
@@ -79,6 +81,19 @@ def build_parser() -> argparse.ArgumentParser:
     cmp_.add_argument("--markdown", default=None, help="write diff Markdown here")
     _add_gate_args(cmp_)
 
+    ds = sub.add_parser("dataset", help="dataset versioning: manifest/verify/diff")
+    ds_sub = ds.add_subparsers(dest="dataset_command", required=True)
+    m = ds_sub.add_parser("manifest", help="write a content-addressed manifest")
+    m.add_argument("--dataset", required=True); m.add_argument("--name", required=True)
+    m.add_argument("--version", required=True); m.add_argument("--out", required=True)
+    m.add_argument("--parent", default=None, help="parent manifest JSON")
+    m.add_argument("--notes", default="")
+    v = ds_sub.add_parser("verify", help="check a dataset against its manifest")
+    v.add_argument("--dataset", required=True); v.add_argument("--manifest", required=True)
+    d = ds_sub.add_parser("diff", help="diff two dataset versions + suggested bump")
+    d.add_argument("old"); d.add_argument("new")
+    d.add_argument("--from-version", default=None, help="also print bumped version")
+
     demo = sub.add_parser("init-demo", help="write a runnable demo dataset + config")
     demo.add_argument("--dir", default="prompt-regression-demo")
     demo.add_argument("--force", action="store_true", help="overwrite existing files")
@@ -142,6 +157,28 @@ def _cmd_init_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dataset(args) -> int:
+    if args.dataset_command == "manifest":
+        parent = DatasetManifest.load(args.parent) if args.parent else None
+        manifest = make_manifest(load_dataset(args.dataset), name=args.name,
+                                 version=args.version, parent=parent,
+                                 notes=args.notes)
+        manifest.save(args.out)
+        print(f"{manifest.name} {manifest.version} cases={manifest.num_cases} "
+              f"hash={manifest.content_hash[:16]}... wrote {args.out}")
+        return 0
+    if args.dataset_command == "verify":
+        result = verify_manifest(DatasetManifest.load(args.manifest),
+                                 load_dataset(args.dataset))
+        print(json.dumps(result, indent=2))
+        return 0 if result["ok"] else 1
+    diff = diff_cases(load_dataset(args.old), load_dataset(args.new))
+    diff["suggested_bump"] = suggest_bump(diff)
+    if args.from_version:
+        diff["next_version"] = bump_version(args.from_version, diff["suggested_bump"])
+    print(json.dumps(diff, indent=2))
+    return 0
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
@@ -149,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_run(args)
         if args.command == "compare":
             return _cmd_compare(args)
+        if args.command == "dataset":
+            return _cmd_dataset(args)
         if args.command == "init-demo":
             return _cmd_init_demo(args)
     except PromptRegressionError as exc:
